@@ -1,0 +1,10 @@
+# Archived pre-racing work (large training CSVs, old models)
+old/
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS / IDE
+.DS_Store
+.idea/
