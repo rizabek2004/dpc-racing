@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
-from RPCModel_Racing.controller_network import ControllerNetwork
-from RPCModel_Racing.vehicle_dynamics import VehicleDynamicsModel
+from DPCModel_Racing.controller_network import ControllerNetwork
+from DPCModel_Racing.vehicle_dynamics import VehicleDynamicsModel
 
 
 class RPC_Network(nn.Module):

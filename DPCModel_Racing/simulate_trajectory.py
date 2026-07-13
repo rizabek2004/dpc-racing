@@ -2,8 +2,8 @@ import os
 import json
 import torch
 import numpy as np
-from RPCModel_Racing.rpc_network import RPC_Network
-from RPCModel_Racing.create_dataset import RacingDataset
+from DPCModel_Racing.dpc_network import RPC_Network
+from DPCModel_Racing.create_dataset import RacingDataset
 
 # Noise std per state dimension for the initial rollout kick
 INIT_NOISE_STD = torch.tensor([0.1, 0.1, 0.05, 0.8, 0.35, 0.035, 0.01, 0.0])
@@ -198,7 +198,7 @@ if __name__ == "__main__":
     }
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    weight_path = "RPCModel_Racing/RPC_Full_Model_Racing.pth"
+    weight_path = "DPCModel_Racing/DPC_Full_Model_Racing.pth"
     target_tracks = [
         "racing_maps/reftraj_modena_edgar_uniform.json",
         "racing_maps/reftraj_lvms_edgar_uniform.json",

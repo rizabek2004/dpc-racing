@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 
 # Load JSON
 def main():
-    with open("RPCModel_Racing/loss_history.json", "r") as f:
+    with open("DPCModel_Racing/loss_history.json", "r") as f:
         data = json.load(f)
 
     train_loss = data["train_loss"]
@@ -32,9 +32,9 @@ def main():
     plt.tight_layout()
 
     # Save figure
-    plt.savefig("RPCModel_Racing/loss_plot.png", dpi=300)
+    plt.savefig("DPCModel_Racing/loss_plot.png", dpi=300)
 
-    print("Plot saved as RPCModel_Racing/loss_plot.png")
+    print("Plot saved as DPCModel_Racing/loss_plot.png")
 
     # Optional: still display the plot
     # plt.show()

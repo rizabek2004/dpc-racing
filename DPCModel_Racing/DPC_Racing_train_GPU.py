@@ -4,9 +4,9 @@ import datetime
 import json
 import os
 import random
-from RPCModel_Racing.rpc_network import RPC_Network
-from RPCModel_Racing.custom_loss import CustomLoss
-from RPCModel_Racing.create_dataset import RacingDataset
+from DPCModel_Racing.dpc_network import RPC_Network
+from DPCModel_Racing.custom_loss import CustomLoss
+from DPCModel_Racing.create_dataset import RacingDataset
 from torch.utils.data import DataLoader
 
 if __name__ == "__main__":
@@ -47,7 +47,7 @@ if __name__ == "__main__":
     LOSS_SPIKE_THRESHOLD = 1e6
 
     start_time = time.time()
-    os.makedirs("RPCModel_Racing", exist_ok=True)
+    os.makedirs("DPCModel_Racing", exist_ok=True)
 
     train_dataset = RacingDataset(params, ["racing_maps/reftraj_modena_edgar_uniform.json",
                                            "racing_maps/reftraj_monteblanco_edgar_uniform.json"])
@@ -228,8 +228,8 @@ if __name__ == "__main__":
             f"ETA: {str(datetime.timedelta(seconds=int(eta_secs)))}"
         )
 
-        with open("RPCModel_Racing/loss_history.json", "w") as f:
+        with open("DPCModel_Racing/loss_history.json", "w") as f:
             json.dump({"train_loss": train_losses, "test_loss": test_losses}, f, indent=4)
 
-    torch.save(model.state_dict(), "RPCModel_Racing/RPC_Full_Model_Racing.pth")
-    torch.save(model.controller.state_dict(), "RPCModel_Racing/RPC_Controller_Racing.pth")
+    torch.save(model.state_dict(), "DPCModel_Racing/DPC_Full_Model_Racing.pth")
+    torch.save(model.controller.state_dict(), "DPCModel_Racing/DPC_Controller_Racing.pth")
