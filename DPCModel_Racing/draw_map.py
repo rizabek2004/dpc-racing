@@ -26,7 +26,7 @@ def load_trajectory(file_path):
     return x, y
 
 
-def plot_trajectories(reference_file, simulated_file):
+def plot_trajectories(reference_file, simulated_file, track_name=None):
 
     # Load trajectories
     ref_x, ref_y = load_trajectory(reference_file)
@@ -64,7 +64,8 @@ def plot_trajectories(reference_file, simulated_file):
     # Formatting
     plt.gca().set_aspect('equal', adjustable='box')
 
-    track_name = simulated_file.split("/")[-1].split(".")[0]
+    if track_name is None:
+        track_name = simulated_file.split("/")[-1].split(".")[0]
 
     plt.title(f'Reference vs Simulated Trajectory ({track_name})')
     plt.xlabel('Position X')
@@ -74,10 +75,10 @@ def plot_trajectories(reference_file, simulated_file):
     plt.legend()
 
     # Create output directory
-    os.makedirs("trajectory_plots", exist_ok=True)
+    os.makedirs("simulation_results", exist_ok=True)
 
     # Save plot
-    save_path = f"trajectory_plots/{track_name.lower()}_trajectory.png"
+    save_path = f"simulation_results/{track_name.lower()}_trajectory.png"
     plt.savefig(save_path, dpi=300, bbox_inches='tight')
 
     print(f"Plot saved to: {save_path}")
@@ -90,31 +91,10 @@ def plot_trajectories(reference_file, simulated_file):
 
 
 if __name__ == "__main__":
-    plot_trajectories(
-        'racing_maps/reftraj_modena_edgar.json',
-        'racing_maps/simulated_modena_edgar.json'
-    )
-
-    plot_trajectories(
-        'racing_maps/reftraj_monteblanco_edgar.json',
-        'racing_maps/simulated_monteblanco_edgar.json'
-    )
-
-    plot_trajectories(
-        'racing_maps/reftraj_lvms_edgar.json',
-        'racing_maps/simulated_lvms_edgar.json'
-    )
-    plot_trajectories(
-        'racing_maps/reftraj_modena_edgar.json',
-        'racing_maps/simulated_modena_edgar.json'
-    )
-
-    plot_trajectories(
-        'racing_maps/reftraj_monteblanco_edgar.json',
-        'racing_maps/simulated_monteblanco_edgar.json'
-    )
-
-    plot_trajectories(
-        'racing_maps/reftraj_lvms_edgar.json',
-        'racing_maps/simulated_lvms_edgar.json'
-    )
+    # Use the zero-noise closed-loop logs as the simulated trajectories
+    for track in ["modena", "monteblanco", "lvms"]:
+        plot_trajectories(
+            f'racing_maps/reftraj_{track}_edgar.json',
+            f'racing_maps/simulated_{track}_edgar_noise_0_0.json',
+            track_name=f'simulated_{track}_edgar'
+        )

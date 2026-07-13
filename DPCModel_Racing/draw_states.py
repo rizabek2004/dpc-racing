@@ -4,7 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-def plot_rpc_vs_reference(track_name: str, racing_maps_dir: str = "racing_maps", wheelbase: float = 3.128,
+def plot_dpc_vs_reference(track_name: str, racing_maps_dir: str = "racing_maps", wheelbase: float = 3.128,
                             T_sim: float = 0.02, T_RPC: float = 0.08):
     ref_path = os.path.join(racing_maps_dir, f"reftraj_{track_name}_edgar_uniform.json")
     sim_path = os.path.join(racing_maps_dir, f"simulated_{track_name}_edgar_noise_0_0.json")
@@ -68,7 +68,7 @@ def plot_rpc_vs_reference(track_name: str, racing_maps_dir: str = "racing_maps",
 
     # --- Subplot 1: Longitudinal Velocity Profile Comparison ---
     axs[0].plot(time_ref, ref_v, color='black', linestyle='--', linewidth=2.0, label='Reference Track')
-    axs[0].plot(time_sim, sim_v, color='tab:red', linestyle='-', linewidth=1.5, label='RPC')
+    axs[0].plot(time_sim, sim_v, color='tab:red', linestyle='-', linewidth=1.5, label='DPC')
 
     axs[0].set_ylabel(r'Longitudinal Velocity $v_{\mathrm{lon}}$ [m/s]', fontsize=11)
     axs[0].set_title(f'Closed-Loop Performance: {track_name.upper()}', fontsize=13)
@@ -77,7 +77,7 @@ def plot_rpc_vs_reference(track_name: str, racing_maps_dir: str = "racing_maps",
 
     # --- Subplot 2: Steering Angle Actuation Profile Comparison ---
     axs[1].plot(time_ref, ref_delta_f, color='black', linestyle='--', linewidth=2.0, label='Reference Track')
-    axs[1].plot(time_sim, sim_delta_f, color='tab:red', linestyle='-', linewidth=1.5, label='RPC')
+    axs[1].plot(time_sim, sim_delta_f, color='tab:red', linestyle='-', linewidth=1.5, label='DPC')
 
     axs[1].set_ylabel(r'Steering Angle $\delta_f$ [rad]', fontsize=11)
     axs[1].grid(True, linestyle=':', alpha=0.6)
@@ -85,7 +85,7 @@ def plot_rpc_vs_reference(track_name: str, racing_maps_dir: str = "racing_maps",
 
     # --- Subplot 3: ADDED: Longitudinal Acceleration Comparison ---
     axs[2].plot(time_ref, ref_acc, color='black', linestyle='--', linewidth=2.0, label='Reference Track')
-    axs[2].plot(time_sim, sim_acc, color='tab:red', linestyle='-', linewidth=1.5, label='RPC')
+    axs[2].plot(time_sim, sim_acc, color='tab:red', linestyle='-', linewidth=1.5, label='DPC')
 
     axs[2].set_xlabel(r'Time $t$ [s]', fontsize=11)
     axs[2].set_ylabel(r'Longitudinal Accel. $a_{\mathrm{lon}}$ [m/s$^2$]', fontsize=11)
@@ -95,8 +95,9 @@ def plot_rpc_vs_reference(track_name: str, racing_maps_dir: str = "racing_maps",
     # Clean adjustments to prevent margin clipping
     plt.tight_layout()
 
-    # Save directly into your local directory structure
-    output_filename = os.path.join(racing_maps_dir, f"comparison_{track_name}.png")
+    # Save state-comparison figures into their own directory
+    os.makedirs("state_comparison_plots", exist_ok=True)
+    output_filename = os.path.join("state_comparison_plots", f"comparison_{track_name}.png")
     plt.savefig(output_filename, dpi=300, bbox_inches='tight')
     plt.close()
     print(f"Successfully plotted and saved: {output_filename}")
@@ -115,7 +116,7 @@ if __name__ == "__main__":
     target_tracks = ["modena", "lvms", "monteblanco"]
 
     for track in target_tracks:
-        plot_rpc_vs_reference(
+        plot_dpc_vs_reference(
             track_name=track,
             racing_maps_dir=params["racing_maps_dir"],
             wheelbase=params["wheelbase"],

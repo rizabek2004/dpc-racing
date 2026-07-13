@@ -92,7 +92,7 @@ def plot_track_noise_robustness(track_name: str, racing_maps_dir: str = "racing_
 
     # 4. Academic Plot Formatting
     plt.gca().set_aspect('equal', adjustable='box')
-    plt.title(f'RPC track following under different measurement noise values: {track_name.upper()}', fontsize=14, pad=15)
+    plt.title(f'DPC track following under different measurement noise values: {track_name.upper()}', fontsize=14, pad=15)
     plt.xlabel('Global Position X [m]', fontsize=11)
     plt.ylabel('Global Position Y [m]', fontsize=11)
     plt.grid(True, linestyle=':', alpha=0.6)
@@ -100,8 +100,8 @@ def plot_track_noise_robustness(track_name: str, racing_maps_dir: str = "racing_
     plt.legend(loc='best', frameon=True, facecolor='white', framealpha=0.9, fontsize=10)
 
     # Save figure
-    os.makedirs("trajectory_plots", exist_ok=True)
-    save_path = f"trajectory_plots/{track_name.lower()}_noise_sensitivity_comparison.png"
+    os.makedirs("simulation_results", exist_ok=True)
+    save_path = f"simulation_results/{track_name.lower()}_noise_sensitivity_comparison.png"
     plt.savefig(save_path, dpi=300, bbox_inches='tight')
     plt.close()
 
