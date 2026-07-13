@@ -5,6 +5,11 @@ old/
 __pycache__/
 *.pyc
 
+# acados generated solver code and simulation logs
+MPC_Racing/c_generated_code/
+MPC_Racing/acados_ocp_*.json
+MPC_Racing/Logs/
+
 # macOS / IDE
 .DS_Store
 .idea/
