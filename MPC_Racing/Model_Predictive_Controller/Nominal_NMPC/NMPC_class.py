@@ -115,7 +115,27 @@ class Nonlinear_Model_Predictive_Controller:
         
         # Get the number of non linear constraints in the stage- and terminal cost
         self.nh = self.ocp.model.con_h_expr.shape[0]
-        self.nh_e = self.ocp.model.con_h_expr_e.shape[0]   
+        self.nh_e = self.ocp.model.con_h_expr_e.shape[0]
+
+        ## --- TransformerMPC dataset extraction (Zinage et al., ICRA 2025) ---
+        # full optimal input sequence u*_k..u*_{k+N-1} and per-node binary active-constraint set,
+        # extracted at every solve() for training the warm-start & constraint-predictor transformers
+        self.nu     = self.model.u.size()[0]
+        self.pred_U = np.zeros((self.N, self.nu))
+        # evaluate the nonlinear constraint expression h(x,u) at the solution
+        self.h_fun  = cs.Function("h_constr", [self.model.x, self.model.u], [self.ocp.model.con_h_expr])
+        self.lh, self.uh = self.ocp.constraints.lh, self.ocp.constraints.uh
+        # each two-sided constraint yields 2 flags (lower/upper bound active):
+        # [delta_f_lb, delta_f_ub, delta_f_dot_lb, delta_f_dot_ub, h0_lb, h0_ub, ...]
+        self.active_constraints_labels = ['delta_f_lb', 'delta_f_ub', 'delta_f_dot_lb', 'delta_f_dot_ub']
+        for c in range(self.nh):
+            self.active_constraints_labels += [f'h{c}_lb', f'h{c}_ub']
+        self.n_constraint_flags = len(self.active_constraints_labels)
+        self.active_constraints = np.zeros((self.N, self.n_constraint_flags), dtype=np.int8)
+        # activity tolerances: constraints are slacked (soft), so "active" = at or beyond the bound
+        self.active_tol_x = 1e-3   # steering angle [rad]
+        self.active_tol_u = 1e-3   # steering rate [rad/s]
+        self.active_tol_h = 1e-2   # normalized gg-diagram constraint [-]
 
         ## --- Weights-varying MPC (WMPC)---
         self.WMPC = False
@@ -192,13 +212,16 @@ class Nonlinear_Model_Predictive_Controller:
         # x0 = self.acados_solver.get(0, "x")
         u0 = self.acados_solver.get(0, "u")
         # u0 = acados_solver.solve_for_x0(x_next)
-        if status == 0: 
+        if status == 0:
             pred_X = np.empty((0, self.nx)) # initialize empty array with shape (0,6)
             for j in range(self.N):
                 x       = self.acados_solver.get(j,"x")
-                x       = np.array(x) 
+                x       = np.array(x)
                 pred_X  = np.concatenate((pred_X, x.reshape(1, -1)), axis=0)
             self.pred_X = pred_X
+            # full optimal input sequence u*_k .. u*_{k+N-1}
+            self.pred_U = np.array([self.acados_solver.get(j, "u") for j in range(self.N)])
+            self.compute_active_constraints()
         self.stats[0] = self.acados_solver.get_cost()
         self.stats[1] = self.acados_solver.get_stats('time_tot')
         self.stats[2] = self.acados_solver.get_stats('sqp_iter')
@@ -239,6 +262,27 @@ class Nonlinear_Model_Predictive_Controller:
             self.steps_since_weight_update += 1
 
         return u0, self.pred_X, self.stats
+
+    def compute_active_constraints(self):
+        """Binary active-constraint set (1 = active, 0 = inactive) at each of the N stage nodes
+        of the current solution, per the TransformerMPC definition: a constraint is active if
+        the solution lies on (or, since constraints are slacked, beyond) its bound.
+        Column layout: self.active_constraints_labels."""
+        delta_f     = self.pred_X[:, 6]
+        delta_f_dot = self.pred_U[:, 1]
+        act = np.zeros((self.N, self.n_constraint_flags), dtype=np.int8)
+        act[:, 0] = delta_f     <= self.model.delta_f_min     + self.active_tol_x
+        act[:, 1] = delta_f     >= self.model.delta_f_max     - self.active_tol_x
+        act[:, 2] = delta_f_dot <= self.model.delta_f_dot_min + self.active_tol_u
+        act[:, 3] = delta_f_dot >= self.model.delta_f_dot_max - self.active_tol_u
+        h_vals = np.array([
+            self.h_fun(self.pred_X[j], self.pred_U[j]).full().reshape(-1) for j in range(self.N)
+        ])  # (N, nh)
+        for c in range(self.nh):
+            act[:, 4 + 2*c] = h_vals[:, c] <= self.lh[c] + self.active_tol_h
+            act[:, 5 + 2*c] = h_vals[:, c] >= self.uh[c] - self.active_tol_h
+        self.active_constraints = act
+        return act
 
     def set_initial_state(self, x0):
         self.x0 = x0

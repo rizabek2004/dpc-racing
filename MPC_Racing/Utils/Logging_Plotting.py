@@ -40,6 +40,12 @@ class Logger:
             self.simSolverDebug  = np.ndarray((self.Nsim, 5))          # [cost, time_tot, sqp_iter, max_qp_iter, status]
             self.lat_devs        = np.zeros((self.Nsim))               # lateral deviation
             self.vel_devs        = np.zeros((self.Nsim))               # velocity deviation
+            # --- TransformerMPC training dataset (Zinage et al., ICRA 2025) ---
+            # labels: optimal input sequence u*_k..u*_{k+N-1} + active-constraint set per node;
+            # inputs: full reference over the horizon (+ current state, already in CiLX/MPC_SimX)
+            self.simU_horizon       = np.zeros((self.Nsim, MPC.N, self.nu))
+            self.active_constraints = np.zeros((self.Nsim, MPC.N, MPC.n_constraint_flags), dtype=np.int8)
+            self.simREF_horizon     = np.zeros((self.Nsim, MPC.N + 1, nref))
             self.current_step    = 0
             # log first state
             for j in range(self.nx_sim):
@@ -143,6 +149,14 @@ class Logger:
             self.simREF[self.current_step, 1] = current_ref_traj['pos_y'][0]
             self.simREF[self.current_step, 2] = current_ref_traj['ref_yaw'][0]
             self.simREF[self.current_step, 3] = current_ref_traj['ref_v'][0]
+            # --- TransformerMPC dataset: horizon input sequence, active set, horizon reference ---
+            self.simU_horizon[self.current_step]       = self.MPC.pred_U
+            self.active_constraints[self.current_step] = self.MPC.active_constraints
+            n_ref = min(len(current_ref_traj['pos_x']), self.simREF_horizon.shape[1])
+            self.simREF_horizon[self.current_step, :n_ref, 0] = current_ref_traj['pos_x'][:n_ref]
+            self.simREF_horizon[self.current_step, :n_ref, 1] = current_ref_traj['pos_y'][:n_ref]
+            self.simREF_horizon[self.current_step, :n_ref, 2] = current_ref_traj['ref_yaw'][:n_ref]
+            self.simREF_horizon[self.current_step, :n_ref, 3] = current_ref_traj['ref_v'][:n_ref]
         else:
             self.CiLX           = np.c_[self.CiLX,x_next_sim]
             self.DisturbedX     = np.c_[self.DisturbedX,x_next_sim_disturbed]
@@ -283,7 +297,9 @@ class Logger:
             if not os.path.exists(file_logs_name):
                 # If it doesn't exist, create it
                 os.makedirs(file_logs_name)
-            np.savez(file_logs_name + "/full_logs.npz", MPC_SimX= self.MPC_SimX, CiLX=self.CiLX, simU=self.simU, simREF=self.simREF, simSolverDebug=self.simSolverDebug, sim_disturbance_derivatives=sim_disturbance_derivatives,sim_disturbance_state_estimation=sim_disturbance_state_estimation, a_lat=a_lat_sim, dev_lat =dev_lat, dev_long = dev_long, dev_vel = dev_vel, dev_yaw=dev_yaw, t = t)
+            np.savez(file_logs_name + "/full_logs.npz", MPC_SimX= self.MPC_SimX, CiLX=self.CiLX, simU=self.simU, simREF=self.simREF, simSolverDebug=self.simSolverDebug, sim_disturbance_derivatives=sim_disturbance_derivatives,sim_disturbance_state_estimation=sim_disturbance_state_estimation, a_lat=a_lat_sim, dev_lat =dev_lat, dev_long = dev_long, dev_vel = dev_vel, dev_yaw=dev_yaw, t = t,
+                     simU_horizon=self.simU_horizon, active_constraints=self.active_constraints, simREF_horizon=self.simREF_horizon,
+                     active_constraints_labels=np.array(self.MPC.active_constraints_labels))
             
             ## --- COMING SOON: Weights-varying MPC ---
             # Handle WMPC logs
