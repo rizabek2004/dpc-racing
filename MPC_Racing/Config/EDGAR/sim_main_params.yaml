@@ -18,7 +18,7 @@ veh_params_file_MPC  : "EDGAR/veh_params_pred.yaml"
 tire_params_file_MPC : "EDGAR/pacejka_params.yaml"
 
 # --- Visualization general params
-live_visualization: 0
+live_visualization: 1
     # 0 -> no Live Visualization
     # 1 -> live: (x,y) evolution only
     # 2 -> live: (x,y) evolution + lat dev + velocity + gg diag
@@ -28,7 +28,7 @@ xwidth: 100 # plot x limits relative to the track [m]
 ywidth: 100 # plot y limits relative to the track [m]
 
 # --- GIF generation: caution: this makes simulation slow
-GIF_animation_generation: False # GIF is saved only when live_visualization != 0
+GIF_animation_generation: True # GIF is saved only when live_visualization != 0
 GIF_file_name           : 'SNMPC_Fdist_Monteblanco_EDGAR.gif'
 
 # --- Logs

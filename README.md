@@ -98,3 +98,23 @@ python main.py
 The track/reference data it reads lives in `MPC_Racing/Trajectories/`
 (copies of the JSONs in `racing_maps/`); the active track is selected in
 `MPC_Racing/Config/EDGAR/sim_main_params.yaml`.
+
+## Credits
+
+The NMPC baseline in `MPC_Racing/` is based on
+[TUM-CONTROL](https://github.com/bzarr/TUM-CONTROL) by
+Baha Zarrouki (Technical University of Munich, Institute of Automotive
+Technology) — a modular simulation framework for rapid prototyping of
+nonlinear, stochastic, and robust MPC for autonomous vehicle motion
+control. The Pacejka single-track vehicle models, acados NMPC
+formulation, planner emulator, and logging/visualization utilities
+originate from that project (LGPL-3.0); this repository adapts them
+(with minor compatibility fixes for recent numpy/matplotlib versions)
+as a baseline for comparison against the DPC controller.
+
+If you use the MPC components, please also cite the original work:
+
+> B. Zarrouki, C. Wang, and J. Betz, "A Stochastic Nonlinear Model
+> Predictive Control with an Uncertainty Propagation Horizon for
+> Autonomous Vehicle Motion Control," *2024 American Control Conference
+> (ACC)*, IEEE, 2024.

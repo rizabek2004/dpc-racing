@@ -4,6 +4,7 @@ Created on Thu Jun 15 21:47:38 2023
 @author: Baha Zarrouki (baha.zarrouki@tum.de)
 """
 
+import os
 import numpy as np
 import matplotlib.animation as animation
 import matplotlib.pyplot as plt
@@ -83,7 +84,7 @@ class Logger:
             if self.live_visualization == 1: 
                 self.fig, self.ax = plt.subplots(figsize=(10,10))
                 self.MPC_pred_line, self.Ref_traj_line, self.Disturbed_traj_line,  self.ax,  self.center_line, self.inner_line,  self.outer_line,  self.line,  self.dot,  self.text= initLiveVisuMode1(self.ax, self.CiLX, current_pose, self.xwidth, self.ywidth, X_c, X_i, X_o, Y_c, Y_i, Y_o, self.veh_length, self.veh_width)
-                ani = animation.FuncAnimation(self.fig, updateLiveVisuMode1, frames=self.Nsim, repeat=False, blit=True)
+                # updates are driven per-step by step_live_visualization(); FuncAnimation is unnecessary
             if self.live_visualization == 2: 
                 self.fig = plt.figure(figsize=(15,8))
                 # manager = plt.get_current_fig_manager()
@@ -100,11 +101,12 @@ class Logger:
                 live_plot_sim_time_vec = np.linspace(0.0, 5*self.Ts,5) # random numbers to initialize the plot
                 self.MPC_pred_line,self.Ref_traj_line,self.Disturbed_traj_line, self.ax, self.ax_devlat, self.ax_vel,self.ax_gg, self.heatmap, self.cbar,self.center_line,self.inner_line, self.outer_line, self.line, self.dot, self.text , self.vel_ref_line, self.vel_sim_line,self.devlat_line = initLiveVisuMode2(
                     live_plot_sim_time_vec,self.ax,self.ax_vel,self.ax_devlat,self.ax_gg, self.CiLX, self.simREF, current_pose, self.xwidth, self.ywidth, X_c, X_i, X_o, Y_c, Y_i, Y_o, self.veh_length, self.veh_width)
-                ani = animation.FuncAnimation(self.fig, updateLiveVisuMode2, frames=self.Nsim, repeat=False, blit=True)
-            im = plt.imread('Utils/TUM-CONTROL_logo.png') # insert local path of the image.
-            newax = self.fig.add_axes([0.06, 0.007, 0.2, 0.07], anchor='SE', zorder=1)
-            newax.imshow(im)
-            newax.axis('off')
+                # updates are driven per-step by step_live_visualization(); FuncAnimation is unnecessary
+            if os.path.exists('Utils/TUM-CONTROL_logo.png'):
+                im = plt.imread('Utils/TUM-CONTROL_logo.png') # insert local path of the image.
+                newax = self.fig.add_axes([0.06, 0.007, 0.2, 0.07], anchor='SE', zorder=1)
+                newax.imshow(im)
+                newax.axis('off')
             # im = plt.imread('EDGAR_pic.png') # insert local path of the image.
             # edgar_ax = self.fig.add_axes([0.2, 0.00007, 0.2, 0.12], anchor='SE', zorder=1)
             # edgar_ax.imshow(im)
@@ -172,8 +174,9 @@ class Logger:
         else:
             alon_lim = self.acc_min
 
-        alat_nor = float(alat / alat_lim)
-        alon_nor = float(alon / alon_lim if alon > 0 else abs(alon) / alon_lim)
+        # .reshape(-1)[0]: numpy >= 1.25 forbids float() on 1-element non-0d arrays
+        alat_nor = float(np.asarray(alat / alat_lim).reshape(-1)[0])
+        alon_nor = float(np.asarray(alon / alon_lim if alon > 0 else abs(alon) / alon_lim).reshape(-1)[0])
 
         acomb = np.sqrt(alon_nor**2 + alat_nor**2)
         self.acomb = acomb
@@ -224,8 +227,9 @@ class Logger:
                                             self.veh_length, self.veh_width, current_ref_idx, self.vel_ref_line, self.vel_sim_line, self.devlat_line, self.heatmap, self.cbar)
                 plt.pause(0.00001) # pause for a while to let the animation update
                 if self.GIF_animation_generation:
-                    frame = np.frombuffer(self.fig.canvas.tostring_rgb(), dtype=np.uint8)
-                    frame = frame.reshape(self.fig.canvas.get_width_height()[::-1] + (3,))
+                    # buffer_rgba: tostring_rgb was removed in matplotlib >= 3.10
+                    self.fig.canvas.draw()
+                    frame = np.asarray(self.fig.canvas.buffer_rgba(), dtype=np.uint8)[..., :3].copy()
                     self.frames.append(frame)
     
     def evaluation(self, sim_main_params, logs_path, t_start_sim,tcomp_sum, tcomp_max, MPC_constraints, MPC_model, sim_disturbance_derivatives, sim_disturbance_state_estimation):
