@@ -7,6 +7,29 @@ baseline built on acados.
 
 ## Simulation results
 
+### DPC controller
+
+One full closed-loop lap of the trained **DPC controller** on each track, without measurement noise, played at 5x speed.
+Left: the car, its driven path (red), the reference (dashed) and the preview points that the controller receives (blue).
+Right: velocity, lateral deviation from the reference, and position on the track.
+
+**Monteblanco**
+
+![DPC controller on Monteblanco](simulation_results/DPC_monteblanco_edgar.gif)
+
+**Modena**
+
+![DPC controller on Modena](simulation_results/DPC_modena_edgar.gif)
+
+**Las Vegas Motor Speedway**
+
+![DPC controller on Las Vegas Motor Speedway](simulation_results/DPC_lvms_edgar.gif)
+
+More DPC plots: driven trajectories and noise sensitivity in [`simulation_results/`](simulation_results), and velocity,
+steering and acceleration in [`state_comparison_plots/`](state_comparison_plots).
+
+### NMPC baseline
+
 Closed-loop simulation of the **NMPC baseline** on the three tracks: the first 100 s of each run, played at 5x speed.
 Left: the car with its reference (red) and predicted (blue) trajectories. Right: velocity, lateral deviation from the
 reference, and accelerations relative to their limits. No disturbances are simulated, so the
@@ -24,16 +47,13 @@ reference, and accelerations relative to their limits. No disturbances are simul
 
 ![NMPC baseline on Las Vegas Motor Speedway](MPC_Racing/NMPC_lvms_edgar.gif)
 
-The **DPC** results are plots: driven trajectories and noise sensitivity in [`simulation_results/`](simulation_results),
-and velocity, steering and acceleration in [`state_comparison_plots/`](state_comparison_plots).
-
 ## Project structure
 
 ```
 DPCModel_Racing/        # DPC model: training, closed-loop simulation, plotting
 MPC_Racing/             # NMPC baseline (acados) + Pacejka vehicle simulator
 racing_maps/            # track maps and trajectory logs (JSON)
-simulation_results/     # DPC trajectory & noise-sensitivity plots
+simulation_results/     # DPC GIFs, trajectory & noise-sensitivity plots
 state_comparison_plots/ # velocity / steering / acceleration comparison plots
 TransformerMPC/
 ```
@@ -101,6 +121,7 @@ Activate the environment first: `conda activate dpc-racing`.
 
 ```bash
 python DPCModel_Racing/simulate_trajectory.py       # closed-loop simulation
+python DPCModel_Racing/draw_gif.py                  # GIFs of the simulated laps
 python DPCModel_Racing/draw_map.py                  # trajectory plots
 python DPCModel_Racing/draw_map_with_noise_scales.py# noise-sensitivity plots
 python DPCModel_Racing/draw_states.py               # state comparison plots
