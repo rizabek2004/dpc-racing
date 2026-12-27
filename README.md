@@ -5,6 +5,28 @@ controller + vehicle-dynamics model trained end-to-end on real track maps
 (Las Vegas Motor Speedway, Modena, Monteblanco), with a nominal NMPC
 baseline built on acados.
 
+## Simulation results
+
+Closed-loop simulation of the **NMPC baseline** on the three tracks: the first 100 s of each run, played at 5x speed.
+Left: the car with its reference (red) and predicted (blue) trajectories. Right: velocity, lateral deviation from the
+reference, and accelerations relative to their limits. No disturbances are simulated, so the
+"disturbed MPC initial states" in the legend are simply the driven path.
+
+**Monteblanco**
+
+![NMPC baseline on Monteblanco](MPC_Racing/NMPC_monteblanco_edgar.gif)
+
+**Modena**
+
+![NMPC baseline on Modena](MPC_Racing/NMPC_modena_edgar.gif)
+
+**Las Vegas Motor Speedway**
+
+![NMPC baseline on Las Vegas Motor Speedway](MPC_Racing/NMPC_lvms_edgar.gif)
+
+The **DPC** results are plots: driven trajectories and noise sensitivity in [`simulation_results/`](simulation_results),
+and velocity, steering and acceleration in [`state_comparison_plots/`](state_comparison_plots).
+
 ## Project structure
 
 ```
@@ -98,6 +120,19 @@ python main.py
 The track/reference data it reads lives in `MPC_Racing/Trajectories/`
 (copies of the JSONs in `racing_maps/`); the active track is selected in
 `MPC_Racing/Config/EDGAR/sim_main_params.yaml`.
+
+Each run also saves a GIF in `MPC_Racing/`. For the GIFs shown above, set these values in the same file (here for Modena):
+
+```yaml
+track_file    : "track_modena.json"
+ref_traj_file : "reftraj_modena_edgar.json"
+live_visualization: 2       # also plot velocity, lateral deviation and accelerations
+live_plot_freq: 25          # one frame every 0.5 s of simulated time
+GIF_file_name           : 'NMPC_modena_edgar.gif'
+```
+
+They were rendered without a display (`MPLBACKEND=Agg`) and with `figure.dpi: 60` in a `matplotlibrc` file to keep them
+small. The loop flag was added to the files afterwards.
 
 ## Credits
 
