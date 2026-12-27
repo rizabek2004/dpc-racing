@@ -7,11 +7,13 @@ baseline built on acados.
 
 ## Simulation results
 
+Closed-loop simulations of both controllers in the same format: the first 100 s of each run, played at 5x speed.
+Left: the car, with the reference for the next 3 s in red. Right: velocity, lateral deviation from the reference, and
+the g-g diagram (accelerations relative to their limits).
+
 ### DPC controller
 
-One full closed-loop lap of the trained **DPC controller** on each track, without measurement noise, played at 5x speed.
-Left: the car, its driven path (red), the reference (dashed) and the preview points that the controller receives (blue).
-Right: velocity, lateral deviation from the reference, and position on the track.
+The trained **DPC controller**, without measurement noise. Blue is the path that the car drives in the next 3 s.
 
 **Monteblanco**
 
@@ -30,9 +32,7 @@ steering and acceleration in [`state_comparison_plots/`](state_comparison_plots)
 
 ### NMPC baseline
 
-Closed-loop simulation of the **NMPC baseline** on the three tracks: the first 100 s of each run, played at 5x speed.
-Left: the car with its reference (red) and predicted (blue) trajectories. Right: velocity, lateral deviation from the
-reference, and accelerations relative to their limits. No disturbances are simulated, so the
+The **NMPC baseline**. Blue is the trajectory that the MPC predicts. No disturbances are simulated, so the
 "disturbed MPC initial states" in the legend are simply the driven path.
 
 **Monteblanco**
